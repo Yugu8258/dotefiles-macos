@@ -21,7 +21,7 @@
         // 系统处于浅色模式时使用的主题
         "light": "Ayu Light",
         // 系统处于深色模式时使用的主题
-        "dark": "Ayu Dark",
+        "dark": "Ayu Mirage",
     },
     // 针对特定主题覆写局部颜色槽位
     "theme_overrides": {
@@ -73,6 +73,10 @@
     "vim_mode": true,
     // 光标形状：block 为实心方块光标
     "cursor_shape": "block",
+    // 光标样式
+    "cursor_animation": {
+        "enabled": true,
+    },
     // 单个 Tab 占用的空格数
     "tab_size": 4,
     // 使用空格代替制表符（\t）
