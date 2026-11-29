@@ -1,27 +1,59 @@
--- UI appearance, theme overrides, indent guides, column guide, rainbow delimiters, and statusline
+-- ~/.config/nvim/lua/ui.lua
+-- UI appearance, theme overrides, popup styling, rainbow delimiters,
+-- indent guides, column guide, and statusline.
 
--- Colorscheme. `ayu mirage`
+-- 1. Colorscheme (`ayu mirage`)
 require('ayu').setup {
     mirage = true,
     overrides = {
-        Normal = { bg = vim.g.neovide and "#212836" or "None" },
-        NormalFloat = { bg = vim.g.neovide and "#212836" or "None" },
-        SignColumn = { bg = "None" },
+        Normal = { bg = vim.g.neovide and '#1F2430' or 'None' },
+        NormalNC = { bg = vim.g.neovide and '#1F2430' or 'None' },
+        NormalFloat = { bg = vim.g.neovide and '#242B38' or 'None' },
+        SignColumn = { bg = 'None' },
 
-        -- Current line number (Ayu Mirage warm orange)
-        CursorLineNr = { fg = "#FFA759", bg = "None", bold = true },
-        -- Relative line numbers above and below cursor
-        LineNrAbove = { fg = "#5C6773", bg = "None" },
-        LineNrBelow = { fg = "#5C6773", bg = "None" },
-        -- Fallback standard line number
-        LineNr = { fg = "#707A8C", bg = "None" },
-        -- Subtle cursorline background
-        CursorLine = { bg = "#283040" },
+        -- Line numbers and cursorline
+        CursorLineNr = { fg = '#FFA759', bg = 'None', bold = true },
+        LineNrAbove = { fg = '#5C6773', bg = 'None' },
+        LineNrBelow = { fg = '#5C6773', bg = 'None' },
+        LineNr = { fg = '#707A8C', bg = 'None' },
+        CursorLine = { bg = '#283040' },
     },
 }
 vim.cmd.colorscheme 'ayu'
 
--- Rainbow delimiters palette applied after buffer open and colorscheme changes
+-- 2. Completion popup menu and floating window styling
+vim.opt.completeopt = { 'menuone', 'noselect', 'popup' }
+vim.opt.pumheight = 12          -- Max visible items in popup menu
+vim.opt.pumwidth = 25           -- Minimum width of popup menu
+vim.opt.pumblend = 0            -- Opacity (0 = opaque, 10-15 = subtle translucency)
+vim.o.winborder = 'rounded'     -- Rounded border for floating windows
+pcall(function()
+    vim.o.pumborder = 'rounded' -- Rounded border for completion menu when supported
+end)
+
+local function apply_pmenu_hl()
+    vim.api.nvim_set_hl(0, 'Pmenu', { bg = '#242B38', fg = '#CBCCC6' })
+    vim.api.nvim_set_hl(0, 'PmenuSel', { bg = '#33415E', fg = '#FFCC66', bold = true })
+    vim.api.nvim_set_hl(0, 'PmenuSbar', { bg = '#242B38' })
+    vim.api.nvim_set_hl(0, 'PmenuThumb', { bg = '#5C6773' })
+    vim.api.nvim_set_hl(0, 'PmenuBorder', { bg = '#242B38', fg = '#5C6773' })
+    vim.api.nvim_set_hl(0, 'FloatBorder', { bg = '#242B38', fg = '#5C6773' })
+    vim.api.nvim_set_hl(0, 'PmenuMatch', { fg = '#73D0FF', bold = true })
+    vim.api.nvim_set_hl(0, 'PmenuMatchSel', { fg = '#FFCC66', bold = true })
+    vim.api.nvim_set_hl(0, 'PmenuKind', { fg = '#D4BFFF', italic = true })
+    vim.api.nvim_set_hl(0, 'PmenuExtra', { fg = '#707A8C' })
+end
+
+apply_pmenu_hl()
+
+local pmenu_group = vim.api.nvim_create_augroup('user-pmenu-style', { clear = true })
+vim.api.nvim_create_autocmd('ColorScheme', {
+    desc = 'Re-apply completion menu highlights after colorscheme changes',
+    group = pmenu_group,
+    callback = apply_pmenu_hl,
+})
+
+-- 3. Rainbow delimiters highlights
 local function apply_rainbow_delimiters_hl()
     local palette = {
         love = '#eb6f92',
@@ -55,7 +87,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
     callback = apply_rainbow_delimiters_hl,
 })
 
--- Load snacks early with only the indent module enabled. See `:help snacks-indent`
+-- 4. Indent guides (`snacks.nvim`, indent module only)
 local ok_snacks, snacks = pcall(require, 'snacks')
 if ok_snacks then
     snacks.setup {
@@ -82,7 +114,7 @@ if ok_snacks then
     }
 end
 
--- Virtual column guide at column 120. See `:help virt-column`
+-- 5. Virtual column guide at column 120 (`virt-column.nvim`)
 local virt_column_group = vim.api.nvim_create_augroup('user-virt-column', { clear = true })
 vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile' }, {
     desc = 'Setup virt-column when opening a buffer',
@@ -123,7 +155,7 @@ vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile' }, {
     end,
 })
 
--- Statusline setup. See `:help lualine`
+-- 6. Statusline (`lualine.nvim`)
 local function setup_lualine()
     local ok_icons, devicons = pcall(require, 'nvim-web-devicons')
     if ok_icons then
@@ -157,7 +189,7 @@ local function setup_lualine()
         end
     end
 
-    -- Transparent rose palette theme
+    -- Transparent Rose Pine-inspired statusline theme
     local rose_theme = {
         normal = {
             a = { fg = '#e0def4', bg = 'none', gui = 'bold' },
