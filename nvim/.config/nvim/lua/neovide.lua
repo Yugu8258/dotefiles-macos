@@ -4,7 +4,7 @@ if not vim.g.neovide then
 end
 
 -- 1. Font family and size (JetBrains Mono Nerd Font, 14pt)
-vim.o.guifont = "JetBrainsMono Nerd Font:h14"
+vim.o.guifont = "JetBrainsMono Nerd Font:h12"
 
 -- 2. Enable font ligatures on startup
 vim.g.neovide_enable_ligatures = true
