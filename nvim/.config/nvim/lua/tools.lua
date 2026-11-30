@@ -37,6 +37,16 @@ require('oil').setup({
         end,
     },
 })
+require("oil").setup({
+    keymaps = {
+        ["q"] = "actions.close",
+    },
+    float = {
+        border = "rounded",
+        max_width = 0.8,
+        max_height = 0.8,
+    },
+})
 vim.keymap.set('n', '<leader>-', '<cmd>lua require("oil").open_float()<CR>', { desc = 'Open parent directory (float)' })
 
 -- Git added/changed/deleted lines in the sign column. See `:help gitsigns`
