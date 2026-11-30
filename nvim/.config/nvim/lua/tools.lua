@@ -1,23 +1,33 @@
 -- Interactive tools, navigation, search, and git integration
 
+local keymap = vim.keymap.set
+local math = math
+
 -- Toggleable terminal. See `:help toggleterm`
-require('toggleterm').setup {
-    open_mapping = [[<D-j>]],
+require("toggleterm").setup({
+    open_mapping = [[<A-Enter>]],
     insert_mappings = true,
     terminal_mappings = true,
-    direction = 'float',
+    direction = "float",
     float_opts = {
-        border = 'curved',
-        width = 145,
-        height = 45,
+        border = "curved",
+        width = function()
+            return math.min(145, math.max(40, vim.o.columns - 6))
+        end,
+        height = function()
+            return math.min(45, math.max(12, vim.o.lines - 6))
+        end,
     },
-}
+})
 
 -- Minimal file explorer. See `:help oil`
-require('oil').setup({
+require("oil").setup({
     delete_to_trash = false,
     skip_confirm_for_simple_edits = true,
     constrain_cursor = "editable",
+    keymaps = {
+        ["q"] = "actions.close",
+    },
     view_options = {
         show_hidden = true,
     },
@@ -37,34 +47,26 @@ require('oil').setup({
         end,
     },
 })
-require("oil").setup({
-    keymaps = {
-        ["q"] = "actions.close",
-    },
-    float = {
-        border = "rounded",
-        max_width = 0.8,
-        max_height = 0.8,
-    },
-})
-vim.keymap.set('n', '<leader>-', '<cmd>lua require("oil").open_float()<CR>', { desc = 'Open parent directory (float)' })
+keymap("n", "<leader>-", function()
+    require("oil").open_float()
+end, { desc = "Open parent directory (float)" })
 
 -- Git added/changed/deleted lines in the sign column. See `:help gitsigns`
-require('gitsigns').setup()
+require("gitsigns").setup()
 
 -- Telescope, see `:help telescope`
-require('telescope').setup()
-local builtin = require 'telescope.builtin'
-vim.keymap.set('n', '<leader>pf', builtin.find_files, { desc = '[S]earch [F]iles' })
-vim.keymap.set('n', '<leader>ff', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-vim.keymap.set('n', '<leader><leader>', builtin.buffers,
-    { desc = 'Find existing buffers' })
-vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-vim.keymap.set('n', '<leader>sm', function()
+require("telescope").setup()
+local builtin = require("telescope.builtin")
+
+keymap("n", "<leader>pf", builtin.find_files, { desc = "[S]earch [F]iles" })
+keymap("n", "<leader>ff", builtin.live_grep, { desc = "[S]earch by [G]rep" })
+keymap("n", "<leader><leader>", builtin.buffers, { desc = "Find existing buffers" })
+keymap("n", "<leader>sh", builtin.help_tags, { desc = "[S]earch [H]elp" })
+keymap("n", "<leader>sm", function()
     -- Sections 2 (system calls) and 3 (C library functions)
-    local opts = { sections = { '2', '3' } }
+    local opts = { sections = { "2", "3" } }
     -- Match on every name of a page (e.g. "calloc, free, malloc"), not just the first
-    local make_entry = require('telescope.make_entry').gen_from_apropos(opts)
+    local make_entry = require("telescope.make_entry").gen_from_apropos(opts)
     opts.entry_maker = function(line)
         local entry = make_entry(line)
         if entry then
@@ -73,16 +75,18 @@ vim.keymap.set('n', '<leader>sm', function()
         return entry
     end
     builtin.man_pages(opts)
-end, { desc = '[S]earch [M]an pages' })
+end, { desc = "[S]earch [M]an pages" })
 
--- ========== vim-tmux-navigator keymaps  ==========
-vim.keymap.set('n', '<C-h>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'Tmux navigate left', silent = true })
-vim.keymap.set('n', '<C-j>', '<cmd>TmuxNavigateDown<CR>', { desc = 'Tmux navigate down', silent = true })
-vim.keymap.set('n', '<C-k>', '<cmd>TmuxNavigateUp<CR>', { desc = 'Tmux navigate up', silent = true })
-vim.keymap.set('n', '<C-l>', '<cmd>TmuxNavigateRight<CR>', { desc = 'Tmux navigate right', silent = true })
-vim.keymap.set('n', '<C-\\>', '<cmd>TmuxNavigatePrevious<CR>', { desc = 'Tmux navigate previous', silent = true })
--- terminal
-vim.keymap.set('t', '<C-h>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'Tmux navigate left', silent = true })
-vim.keymap.set('t', '<C-j>', '<cmd>TmuxNavigateDown<CR>', { desc = 'Tmux navigate down', silent = true })
-vim.keymap.set('t', '<C-k>', '<cmd>TmuxNavigateUp<CR>', { desc = 'Tmux navigate up', silent = true })
-vim.keymap.set('t', '<C-l>', '<cmd>TmuxNavigateRight<CR>', { desc = 'Tmux navigate right', silent = true })
+-- ========== vim-tmux-navigator keymaps ==========
+local nav_maps = {
+    { "<C-h>",  "<cmd>TmuxNavigateLeft<CR>",     "Tmux navigate left" },
+    { "<C-j>",  "<cmd>TmuxNavigateDown<CR>",     "Tmux navigate down" },
+    { "<C-k>",  "<cmd>TmuxNavigateUp<CR>",       "Tmux navigate up" },
+    { "<C-l>",  "<cmd>TmuxNavigateRight<CR>",    "Tmux navigate right" },
+    { "<C-\\>", "<cmd>TmuxNavigatePrevious<CR>", "Tmux navigate previous" },
+}
+
+for _, map in ipairs(nav_maps) do
+    keymap({ "n", "t" }, map[1], map[2], { desc = map[3], silent = true })
+end
+
