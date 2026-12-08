@@ -8,7 +8,7 @@ command = /opt/homebrew/bin/zsh
 # ==============================================
 # 主字体：JetBrainsMono Nerd Font Patch（图标兼容性优于 Monaspace Neon）
 # 回退字体：LXGW WenKai Mono GB（中文显示）
-font-family = "JetBrainsMono NFP, LXGW WenKai Mono GB"
+font-family = "JetBrainsMono Nerd Font Mono, LXGW WenKai Mono GB"
 font-size = 12
 
 # OpenType 特性
